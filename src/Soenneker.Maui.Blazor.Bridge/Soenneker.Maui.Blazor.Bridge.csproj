@@ -47,7 +47,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Components" Version="11.0.0" />
+        <PackageReference Include="Microsoft.AspNetCore.Components" Version="11.0.1" />
         <PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
         <PackageReference Include="Soenneker.Blazor.CallbackRegistry" Version="11.0.1299" />
         <PackageReference Include="Soenneker.Extensions.Double" Version="11.0.485" />
