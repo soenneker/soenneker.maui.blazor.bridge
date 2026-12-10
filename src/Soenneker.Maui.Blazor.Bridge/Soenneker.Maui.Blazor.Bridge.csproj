@@ -53,6 +53,6 @@
         <PackageReference Include="Soenneker.Extensions.Double" Version="11.0.486" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.133" PrivateAssets="all" />
+        <PackageReference Include="Soenneker.Gen.Web.Minifier" Version="11.0.139" PrivateAssets="all" />
     </ItemGroup>
 </Project>
