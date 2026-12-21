@@ -21,24 +21,8 @@ internal static class CachedPropertySetter
 
         (Type, string propertyName) key = (type, propertyName);
 
-        Action<object, object?>? setter = _cache.GetOrAdd(key, _ =>
-        {
-            PropertyInfo? pi = type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public);
-            if (pi is null || !pi.CanWrite)
-                return null;
-
-            ParameterExpression objParam = Expression.Parameter(typeof(object), "obj");
-            ParameterExpression valParam = Expression.Parameter(typeof(object), "val");
-
-            UnaryExpression castObj = Expression.Convert(objParam, type);
-            MemberExpression propExpr = Expression.Property(castObj, pi);
-
-            Type propType = pi.PropertyType;
-            Expression convertedVal = BuildConversionExpression(propType, valParam);
-
-            BinaryExpression assign = Expression.Assign(propExpr, convertedVal);
-            return Expression.Lambda<Action<object, object?>>(assign, objParam, valParam).Compile();
-        });
+        if (!_cache.TryGetValue(key, out Action<object, object?>? setter))
+            setter = _cache.GetOrAdd(key, CreateSetter(type, propertyName));
 
         if (setter is null)
             return;
@@ -51,6 +35,26 @@ internal static class CachedPropertySetter
         {
             // swallow invalid assignments from user dictionaries
         }
+    }
+
+    private static Action<object, object?>? CreateSetter(
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicProperties)] Type type, string propertyName)
+    {
+        PropertyInfo? pi = type.GetProperty(propertyName, BindingFlags.Instance | BindingFlags.Public);
+        if (pi is null || !pi.CanWrite)
+            return null;
+
+        ParameterExpression objParam = Expression.Parameter(typeof(object), "obj");
+        ParameterExpression valParam = Expression.Parameter(typeof(object), "val");
+
+        UnaryExpression castObj = Expression.Convert(objParam, type);
+        MemberExpression propExpr = Expression.Property(castObj, pi);
+
+        Type propType = pi.PropertyType;
+        Expression convertedVal = BuildConversionExpression(propType, valParam);
+
+        BinaryExpression assign = Expression.Assign(propExpr, convertedVal);
+        return Expression.Lambda<Action<object, object?>>(assign, objParam, valParam).Compile();
     }
 
     private static Expression BuildConversionExpression(Type propType, ParameterExpression valParam)
